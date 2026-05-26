@@ -7,11 +7,11 @@
 
     <link rel="dns-prefetch" href="https://www.canada.ca">
     <link rel="icon" href="https://www.canada.ca/etc/designs/canada/wet-boew/assets/favicon.ico" type="image/x-icon" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" integrity="sha256-MBffSnbbXwHCuZtgPYiwMQbfE7z+GOZ7fBPCNB06Z98=" crossorigin="anonymous">
-    
-    <script src="https://cdn.jsdelivr.net/npm/canada-api@3.0.4/dist/ca.min.js" integrity="sha256-scdTZlk3WWeTELxqXxcHQ4s+Fi4qFC6d1p5MzArl+iU=" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/utf8@3.0.0/utf8.min.js" integrity="sha256-B7st1D1JgNuhlW5BkeyyekcMLcaBCjhaQxAcQ/+/lT0=" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" integrity="sha256-2FMn2Zx6PuH5tdBQDRNwrOo60ts5wWPC9R8jK67b3t4=" crossorigin="anonymous">
+
+    <script src="https://cdn.jsdelivr.net/npm/canada-api@5.1.5/dist/ca.min.js" integrity="sha256-IlQcE5Ey0GdWlDQYj4lt4tBBweZt8ENMqS/nDH0N8pk=" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery@4.0.0/dist/jquery.min.js" integrity="sha256-OaVG6prZf4v69dPg6PhVattBXkcOWQB62pdZ3ORyrao=" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/utf8@3.0.0/utf8.min.js" integrity="sha256-+r199JD25SLoPxppU8QaKiuIJt45eQJZkZjKmZh/Gjc=" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/timeago.js@4.0.2/dist/timeago.min.js" integrity="sha256-sTurDi2etLN9CpnUIoCC9y5iynb2qr/uo6QJqzoO7mA=" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/downloadjs@1.4.7/download.min.js" integrity="sha256-jO7zIwKMJTUQkptQfQMhu+uL4erqSzAd0wUfueDCuNI=" crossorigin="anonymous"></script>
 </head>
@@ -19,7 +19,7 @@
 <body>
     <main>
         <div class="container my-5">
-           
+
             <p>Compiles a listing of Maple Leaf articles used in the <a href="https://www.canada.ca/en/department-national-defence/maple-leaf/search.html" target="_blank">search</a> table.</p>
 
             <div class="row">
@@ -27,11 +27,19 @@
                     <h2 class="h5 mt-3">Type of update</h2>
                     <div class="form-check">
                         <input class="form-check-input" type="radio" name="type" value="smart" checked="checked">
-                        <label class="form-check-label" for="flexCheckDefault">Smart <small class="text-muted"> - New & modified (recommended)</small></label>
+                        <label class="form-check-label">Smart <small class="text-muted"> - New & modified (recommended)</small></label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="type" value="month">
+                        <label class="form-check-label">Month <small class="text-muted"> - Modified in the past month</small></label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="type" value="year">
+                        <label class="form-check-label">Year <small class="text-muted"> - Modified in the past year</small></label>
                     </div>
                     <div class="form-check">
                         <input class="form-check-input" type="radio" name="type" value="all">
-                        <label class="form-check-label" for="flexCheckDefault">All <small class="text-muted"> - Entire feed</small></label>
+                        <label class="form-check-label">All <small class="text-muted"> - Entire feed</small></label>
                     </div>
                 </div>
                 <div class="col-md-6">
@@ -62,325 +70,242 @@
 
     <script>
 
-        // Disable limiter
         ca.limiter = null
 
-        // Force select default option
         $('input[value="smart"]').click()
 
-        // Configuration
         const config = {
+            delay: 100,
             roots: [
                 '/en/department-national-defence/maple-leaf',
-                //'/fr/ministere-defense-nationale/feuille-derable',
+                '/fr/ministere-defense-nationale/feuille-derable',
             ],
             feeds: [
                 '/content/dam/dnd-mdn/documents/json/maple-en.json',
-                //'/content/dam/dnd-mdn/documents/json/maple-fr.json',
+                '/content/dam/dnd-mdn/documents/json/maple-fr.json',
             ],
             preFilter: node => /\/\d{4}\/\d{2}\/[^/]+$/.test(node.path)
         }
 
-        /*
         config.feeds.forEach((path, index) => {
             const name = path.split('/').pop()
-
             $('#feedstatus').append(`<li><a href="https://www.canada.ca${path}" target="_blank">${name}</a> - <span data-feed="${index}">...</span></li>`)
-
-            ca.meta(path).then(response => {
+            ca.request(`${path}/.json?_=${Date.now()}`).then(response => {
                 const meta = response.data
-              
-                var time = timeago.format(new Date(meta['jcr:lastModified']))
-                var iso = new Date(meta['jcr:lastModified']).toISOString()
-
-                $(`[data-feed=${index}]`).html(`${meta['dam:assetState']} <abbr title="${iso}" class="text-primary">${time}</abbr>`)
+                const time = timeago.format(new Date(meta['jcr:created']))
+                const iso = new Date(meta['jcr:created']).toISOString()
+                $(`[data-feed=${index}]`).html(`Created <abbr title="${iso}" class="text-primary">${time}</abbr>`)
             }).catch(e => {
                 $(`[data-feed=${index}]`).html(`Error (${e.message})`)
             })
-        })*/
+        })
+
+        function processPageMeta(json) {
+            if (!json || !json.gcGuid) return null
+            return Object.assign(json, {
+                gcOGImage: json.gcOGImage ? json.gcOGImage.trim() : null,
+                'jcr:title': (json['jcr:title'] || '').trim(),
+                gcDescription: (json.gcDescription || '').trim(),
+                gcKeywords: (json.gcKeywords || '').trim(),
+            })
+        }
+
+        function getDate(node, peer) {
+            for (const prop of ['gcModifiedOverride', 'gcIssued', 'gcLastPublished']) {
+                const a = node.meta[prop], b = peer?.meta?.[prop]
+                if (a || b) {
+                    const d = (!a || !b) ? (a || b) : (a > b ? a : b)
+                    return d instanceof Date ? d : new Date(d)
+                }
+            }
+            return null
+        }
 
         const app = {
-
-            // Progress tracking
-            active: 0,
-            complete: 0,
-            total: 0,
-
-            // Preselect elements
+            active: 0, complete: 0, total: 0,
             el: {
                 status: $('#status'),
                 done: $('#done'),
                 active: $('#active'),
                 warnings: $('#warnings')
             },
-
             log(message) {
-                if (message) {
-                    this.el.status.html(message);
-                }
-                this.el.done.width(((this.complete / this.total) * 100) + '%');
-                this.el.active.width(((this.active / this.total) * 100) + '%');
+                if (message) this.el.status.html(message)
+                this.el.done.width(((this.complete / this.total) * 100) + '%')
+                this.el.active.width(((this.active / this.total) * 100) + '%')
             },
-
-            start(message) {
-                this.active++;
-                this.log(message);
-            },
-
-            end(message) {
-                this.active--;
-                this.complete++;
-                this.log(message);
-            },
-
+            start(message) { this.active++; this.log(message) },
+            end(message) { this.active--; this.complete++; this.log(message) },
+            skipped: 0,
             warn(node, message) {
-                this.el.warnings.append(`<li><a href="https://www.canada.ca${node.path}.html" target="_blank">${node.path}</a><br/>${message}</li>`);
+                this.skipped++
+                this.el.warnings.append(`<li><a href="https://www.canada.ca${node.path}.html" target="_blank">${node.path}</a><br/>${message}</li>`)
             }
         }
-        
-
-  
 
         async function main() {
             const nodes = {}
+            const type = $('input[name="type"]').prop('disabled', true).filter(':checked').val()
 
-            app.log('Loading feeds')
-            app.total += config.feeds.length
-
-            for (feed of config.feeds) {
-                app.start(`Loading feed <code>${feed}</code>`)
-
-                const response = await ca.request(feed)
-
-                for (entry of response.data.data) {
-                    const path = ca.normalize(entry[1].match(/href="([^"]+)"/)[1]).pathname
-
-                    if (nodes[path]) {
-                        nodes[path].entry = entry
-                        nodes[path].listed = new Date(entry[4] * 1000)
-                    } else {
-                        nodes[path] = {
-                            path,
-                            entry,
-                            listed: new Date(entry[4] * 1000)
-                        }
+            async function loadMeta(node) {
+                app.start(`Loading metadata <code>${node.path}</code>`)
+                try {
+                    const response = await ca.meta(node.path)
+                    node.meta = processPageMeta(response.data)
+                    if (node.meta?.gcAltLanguagePeer) {
+                        const peerPath = ca.normalize(node.meta.gcAltLanguagePeer).pathname
+                        if (nodes[peerPath]) node.peer = nodes[peerPath]
                     }
-                }
-
+                } catch (e) {}
                 app.end()
             }
 
-            app.log('Loading sitemaps')
-            app.total += config.roots.length
-
-            for (root of config.roots) {
-                app.start(`Loading sitemap <code>${root}</code>`)
-                const response = await ca.children(root)
-
-                for (node of response.data) {
-                    node.lastmod = new Date(node.lastmod)
-                    if (nodes[node.path]) {
-                        nodes[node.path].lastmod = node.lastmod
-                    } else {
-                        nodes[node.path] = node
-                    }
-                }
-
-                app.end()
+            app.total += config.feeds.length + config.roots.length
+            try {
+                await Promise.all([
+                    ...config.feeds.map(async feed => {
+                        app.start(`Loading feed <code>${feed}</code>`)
+                        try {
+                            const response = await ca.request(`${feed}?_=${Date.now()}`)
+                            for (const entry of response.data.data) {
+                                const path = ca.normalize(entry[1].match(/href="([^"]+)"/)[1]).pathname
+                                if (nodes[path]) nodes[path].entry = entry
+                                else nodes[path] = { path, entry }
+                            }
+                        } catch (e) {
+                            if (type !== 'all') throw new Error(`Failed to load feed ${feed}`)
+                        }
+                        app.end()
+                    }),
+                    ...config.roots.map(async root => {
+                        app.start(`Loading sitemap <code>${root}</code>`)
+                        try {
+                            const response = await ca.children(root)
+                            for (const node of response.data) {
+                                node.lastmod = new Date(node.lastmod)
+                                if (nodes[node.path]) nodes[node.path].lastmod = node.lastmod
+                                else nodes[node.path] = node
+                            }
+                        } catch (e) {
+                            console.error(`Failed to load sitemap ${root}:`, e)
+                        }
+                        app.end()
+                    })
+                ])
+            } catch (e) {
+                app.log(`<span class="text-danger">${e.message}</span>`)
+                $('input[name="type"]').prop('disabled', false)
+                return
             }
 
-            app.log('Verifying data')
+            let removed = 0
+            for (const path in nodes) {
+                if (!nodes[path].lastmod) { if (nodes[path].entry) removed++; delete nodes[path]; continue }
+                if (config.preFilter && !config.preFilter(nodes[path])) { delete nodes[path]; continue }
+            }
 
-            for (path in nodes) {
+            for (const path in nodes) {
+                const node = nodes[path]
+                if (!node.entry) continue
+                const generated = node.entry[6]
+                const lastmod = node.lastmod.getTime() / 1000
+                if (type === 'smart' && lastmod <= generated - 86400) node.live = node.entry
+                else if (type === 'month' && lastmod <= Date.now() / 1000 - 2592000) node.live = node.entry
+                else if (type === 'year' && lastmod <= Date.now() / 1000 - 31536000) node.live = node.entry
+            }
 
-                // Remove nodes not in the sitemaps
-                if (!nodes[path].lastmod) {
-                    delete nodes[path]
-                    continue
-                }
+            const toLoad = Object.values(nodes).filter(n => !n.live)
+            app.total += toLoad.length
+            app.log(`Downloading metadata (${toLoad.length} nodes)`)
+            for (const node of toLoad) {
+                await loadMeta(node)
+                await new Promise(r => setTimeout(r, config.delay))
+            }
 
-                // Apply pre-filter
-                if (config.preFilter && !config.preFilter(nodes[path])) {
-                    delete nodes[path]
-                    continue
-                }
-
-                if (nodes[path].entry && nodes[path].entry[4] !== Math.floor(nodes[path].lastmod / 1000) {
-                    app.warn(nodes[path], 'missing from feed')
-                    delete nodes[path]
-                    continue
+            const missingPeers = [...new Set(
+                Object.values(nodes).filter(n => !n.live && n.peer && !n.peer.meta).map(n => n.peer)
+            )]
+            if (missingPeers.length) {
+                app.total += missingPeers.length
+                for (const node of missingPeers) {
+                    await loadMeta(node)
+                    await new Promise(r => setTimeout(r, config.delay))
                 }
             }
 
-            
-            console.log(nodes)
+            app.log('Validating...')
+            const now = Math.floor(Date.now() / 1000)
+            let added = 0, modified = 0
+            const updatedNodes = new Set()
+            for (const path in nodes) {
+                const node = nodes[path]
+                if (node.live) continue
+                if (!node.meta) { app.warn(node, 'failed to download metadata'); delete nodes[path]; continue }
 
-            return
+                const peer = node.peer
+                const deletePair = () => { delete nodes[path]; if (peer?.path) delete nodes[peer.path] }
 
+                if (!node.meta.gcAltLanguagePeer) { app.warn(node, 'peer not set'); delete nodes[path]; continue }
+                if (!peer) { app.warn(node, 'peer not found'); delete nodes[path]; continue }
+                if (peer.peer !== node) { app.warn(node, 'links between peers do not match'); delete nodes[path]; continue }
+                if (!node.path.startsWith('/' + node.meta['jcr:language'])) { app.warn(node, 'language is inconsistent with URL'); delete nodes[path]; continue }
+                if (!node.meta['jcr:title']) { app.warn(node, 'missing title'); deletePair(); continue }
+                if (!node.meta.gcDescription || !node.meta.gcKeywords) { app.warn(node, 'missing description or keywords metadata'); deletePair(); continue }
+                if (!node.meta.gcOGImage && peer?.meta?.gcOGImage) { app.warn(node, 'thumbnail image is set in only one language'); deletePair(); continue }
 
+                const date = getDate(node, peer)
+                if (!date || isNaN(date)) { app.warn(node, 'unable to determine the date modified'); deletePair(); continue }
 
-            // Process the data
-            nodes.then(async nodes => {
+                node.live = [
+                    node.meta.gcOGImage ? `<img src="${node.meta.gcOGImage}"/>` : null,
+                    `<a href="${node.path}.html">${node.meta['jcr:title']}</a>`,
+                    node.meta.gcDescription.replace(/[\n\r]+/g, ' '),
+                    node.meta.gcKeywords.replace(/(\s+,|,\s+)/g, ','),
+                    Math.floor(date.getTime() / 1000),
+                    date.toISOString().slice(0, 10),
+                    now
+                ]
+                node.entry ? modified++ : added++
+                updatedNodes.add(node)
+            }
 
-                
-                // Delete expired data based on the scan type
-                if (type === 'smart') {
-                    nodes.forEach(node => {
-                        if (node.feed && node.lastmod > (node.feed[6] - 86400) * 1000) delete node.feed
-                    })
-                } else if (type === 'month') {
-                    let cutoff = Date.now() - (2592000 * 1000)
-                    nodes.forEach(node => {
-                        if (node.feed && node.lastmod > cutoff) delete node.feed
-                    })
-                }
-
-                // Fill in data
-                for (let loop = 0; loop < 4; loop++) {
-                    let downloads = []
-
-                    filterEach(nodes, node => {
-                        if (node.meta) {
-                            if (!node.meta.gcAltLanguagePeer) return warn(node, 'peer not set')
-
-                            // Add reference to peer node
-                            if (!node.peer) {
-                                let alt = ca.normalizePath(node.meta.gcAltLanguagePeer)
-                                let index = nodes.findIndex(fnode => fnode.path === alt)
-
-                                if (index === -1) return warn(node, 'peer not found')
-                                node.peer = nodes[index]
-                            }
-
-                            // Load peer data if needed
-                            if (node.peer.feed) {
-                                delete node.peer.feed
-                                downloads.push(ca.meta(node.peer))
-                            }
-                        } else if (!node.feed) {
-                            downloads.push(ca.meta(node))
-                        }
-                    })
-
-                    // Wait for downloads to complete
-                    if (downloads.length) await Promise.all(downloads)
-                }
-
-                // Verify data
-                filterEach(nodes, node => {
-                    if (node.meta) {
-                        //if (!node.peer) return warn('problem with peer')
-                        if (node.peer && node !== node.peer.peer) return warn(node, 'links between peers do not match')
-                        if (!node.path.startsWith('/' + node.meta['jcr:language'])) return warn(node, 'language is inconsistent with URL')
-                    }
-                })
-
-                return nodes
-            }).then(nodes => {
-
-                console.log(nodes)
-
-            })
-
-
-
-
-
-
-
-
-            /*
-
-        
-            chain.then(function () {
-
-                // Check for content issues
-                aem.each(function (node) {
-                    if (node && node.peer) {
-                     
-                        
-
-
-                        } else if (node['jcr:language'] !== node.path.slice(0, 2)) {
-                            return warn(node, 'page language is inconsistent with URL path')
-
-
-
-
-
-
-                        } else if (!node.gcDescription || !node.gcKeywords) {
-                            delete aem.data[node.peer]
-                            return warn(node, 'missing description or keywords metadata')
-                        } else if (!node.gcOGImage && peer.gcOGImage) {
-                            delete aem.data[node.peer]
-                            return warn(node, 'thumbnail image is set in only one language')
-                        } else if (!aem.date(node, peer)) {
-                            delete aem.data[node.peer]
-                            return warn(node, 'unable to determine the date modified')
-                        }
-
-                    } else if (node && !node.peer && !node.live) {
-                        return warn(node, 'failed to download metadata')
-                    }
-
-                }).each(function(node) {
-                    if (node.peer && !aem.data[node.peer]) {
-                        return false
-                    }
-                })
-
-            }).then(function () {
-                status('Formatting feed data')
-                var now = Math.floor(Date.now() / 1000)
-
-                aem.each(function (node) {
-                    if (node.peer) {
-                        var peer = aem.data[node.peer]
-                        var realdate = aem.date(node, peer)
-
-                        node.live = [
-                            node.gcOGImage ? '<img src="' + node.gcOGImage + '"/>' : null,
-                            '<a href="/' + node.path + '.html">' + node['jcr:title'] + '</a>',
-                            node.gcDescription.replace(/[\n\r]+/g, ' '),
-                            node.gcKeywords.replace(/(\s+,|,\s+)/g, ','),
-                            Math.floor(realdate.getTime() / 1000),
-                            realdate.toISOString().substr(0, 10),
+            for (const node of updatedNodes) {
+                const peer = node.peer
+                if (peer && !updatedNodes.has(peer) && peer.meta) {
+                    const date = getDate(peer, node)
+                    if (date && !isNaN(date)) {
+                        peer.live = [
+                            peer.meta.gcOGImage ? `<img src="${peer.meta.gcOGImage}"/>` : null,
+                            `<a href="${peer.path}.html">${peer.meta['jcr:title']}</a>`,
+                            peer.meta.gcDescription.replace(/[\n\r]+/g, ' '),
+                            peer.meta.gcKeywords.replace(/(\s+,|,\s+)/g, ','),
+                            Math.floor(date.getTime() / 1000),
+                            date.toISOString().slice(0, 10),
                             now
                         ]
-
+                        peer.entry ? modified++ : added++
                     }
-                })
-
-            }).then(function () {
-                status('Exporting feeds')
-                feeds = { en: [], fr: [] }
-
-                // Sort nodes into feeds by language
-                aem.each(function (node) {
-                    if (node.live) {
-                        var lang = node['jcr:language'] || node.path.slice(0, 2)
-                        feeds[lang].push(node.live)
-                    }
-                })
-
-                for (lang in feeds) {
-                    // Sort feed by date, newest first
-                    feeds[lang].sort(function (a, b) { return b[4] - a[4] })
-
-                    // Format json
-                    feeds[lang] = utf8.encode(JSON.stringify({ data: feeds[lang] }, null, 1))
                 }
+            }
 
-                // Initiate file downloads
-                for (lang in feeds) {
-                    download(feeds[lang], 'maple-' + lang + '.json', 'text/plain;charset=UTF-8;')
-                }
-            })
-            */
+            app.log('Exporting feeds...')
+            const feeds = { en: [], fr: [] }
+            for (const path in nodes) {
+                const node = nodes[path]
+                if (!node.live) continue
+                const lang = node.meta?.['jcr:language'] || path.slice(1, 3)
+                if (feeds[lang]) feeds[lang].push(node.live)
+            }
+
+            for (const lang in feeds) {
+                feeds[lang].sort((a, b) => b[4] - a[4])
+                const json = utf8.encode(JSON.stringify({ data: feeds[lang] }, null, 1))
+                download(json, `maple-${lang}.json`, 'text/plain;charset=UTF-8;')
+            }
+
+            app.log(`Exporting feeds (<strong>${added}</strong> added, <strong>${modified}</strong> modified, <strong>${app.skipped}</strong> skipped, <strong>${removed}</strong> removed)`)
         }
 
-    
     </script>
 
 </body>
