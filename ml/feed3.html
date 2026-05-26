@@ -297,6 +297,11 @@
                 if (feeds[lang]) feeds[lang].push(node.live)
             }
 
+            if (Object.values(feeds).some(f => f.length === 0)) {
+                app.log(`<span class="text-danger">Export aborted — feed is empty</span>`)
+                return
+            }
+
             for (const lang in feeds) {
                 feeds[lang].sort((a, b) => b[4] - a[4])
                 const json = utf8.encode(JSON.stringify({ data: feeds[lang] }, null, 1))
