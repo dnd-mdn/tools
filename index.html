@@ -1,35 +1,26 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
-    <meta charset="utf-8" />
-    <meta name="robots" content="noindex" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-
     <title>Tools</title>
+    <meta charset="utf-8" />
 
-    <!-- Style -->
     <link rel="icon" href="https://www.canada.ca/etc/designs/canada/wet-boew/assets/favicon.ico" type="image/x-icon" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.2.0/css/bootstrap.min.css">
-    <link rel="stylesheet" href="https://cdn.datatables.net/1.12.1/css/dataTables.bootstrap5.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+        integrity="sha256-2FMn2Zx6PuH5tdBQDRNwrOo60ts5wWPC9R8jK67b3t4=" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.3.8/css/dataTables.bootstrap5.min.css"
+        integrity="sha256-OKVsNYmaJ+2PKQljIUclIs7jXiWpGYkRb+CPHeM0Aew=" crossorigin="anonymous">
 </head>
 
 <body>
-    <header>
-        <nav class="navbar bg-dark shadow-sm">
-            <div class="container-fluid px-4">
-                <div class="navbar-brand">
-                    <ol class="breadcrumb mb-1" id="bc">
-                        <li class="breadcrumb-item"><a href="https://github.com/dnd-mdn" class="text-muted">dnd-mdn</a></li>
-                        <li class="breadcrumb-item active text-light" id="bc-tools">Tools</li>
-                    </ol>
-                </div>
-            </div>
-        </nav>
-    </header>
     <main>
         <div class="container my-5">
-            <h1 class="visually-hidden">Applications</h1>
+            <ol class="breadcrumb" id="bc">
+                <li class="breadcrumb-item"><a href="https://github.com/dnd-mdn">dnd-mdn</a></li>
+                <li class="breadcrumb-item active" id="bc-tools">Tools</li>
+            </ol>
+
+            <h1 class="h2">Tools</h1>
             <table class="table">
                 <thead>
                     <tr>
@@ -43,7 +34,7 @@
 
                     <!-- AEM -->
                     <tr>
-                        <td><a href="/bookmarklets">Bookmarklets</a></td>
+                        <td><a href="../bookmarklets/index.html">Bookmarklets</a></td>
                         <td>AEM</td>
                         <td>Helpful AEM scripts run from a bookmarks</td>
                         <td>Stable</td>
@@ -79,12 +70,6 @@
                         <td>Maple Leaf</td>
                         <td>Compiles JSON feed of articles</td>
                         <td>Stable</td>
-                    </tr>
-                    <tr>
-                        <td><a href="ml/carousel.html">Carousel</a></td>
-                        <td>Maple Leaf</td>
-                        <td>Generate carousel HTML</td>
-                        <td>Alpha</td>
                     </tr>
                     <tr>
                         <td><a href="ml/tags.html">Tags</a></td>
@@ -148,21 +133,22 @@
         </div>
     </main>
 
-    <!-- Scripting -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.1/jquery.min.js"></script>
-    <script src="https://cdn.datatables.net/1.12.1/js/jquery.dataTables.min.js"></script>
-    <script src="https://cdn.datatables.net/1.12.1/js/dataTables.bootstrap5.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery@4.0.0/dist/jquery.min.js"
+        integrity="sha256-OaVG6prZf4v69dPg6PhVattBXkcOWQB62pdZ3ORyrao=" crossorigin="anonymous"></script>
+    <script src="https://cdn.datatables.net/2.3.8/js/dataTables.min.js"
+        integrity="sha256-FAA7cD3g4AGSd7r/Ms4DoLihq6apfIa7S2fUMDNghd4=" crossorigin="anonymous"></script>
+    <script src="https://cdn.datatables.net/2.3.8/js/dataTables.bootstrap5.min.js"
+        integrity="sha256-Wt/ox5V6rsVu8EA6qeH833FleF8JLDS7VckHXqZg3bw=" crossorigin="anonymous"></script>
     <script>
 
-        let category = new URL(window.location).searchParams.get('c')
+        const category = new URL(window.location).searchParams.get('c')
 
-        // Modify breadcrumbs
         if (category) {
-            $('#bc').append(`<li class="breadcrumb-item active text-light">${category}</li>`)
-            $('#bc-tools').wrapInner('<a href="index.html" class="text-muted"></a>')
+            $('#bc').append(`<li class="breadcrumb-item active">${category}</li>`)
+            $('#bc-tools').wrapInner('<a href="index.html"></a>')
         }
 
-        let types = {
+        const types = {
             'Alpha': 'text-danger',
             'Beta': 'text-warning',
             'Stable': 'text-success'
@@ -173,13 +159,9 @@
             order: [[1, 'asc']],
             columns: [
                 null,
-                {
-                    render: data => `<a href="?c=${data}">${data}</a>`
-                },
+                { render: data => `<a href="?c=${data}">${data}</a>` },
                 null,
-                {
-                    render: data => `<span class="${types[data]}">${data}</span>`,
-                }
+                { render: data => `<span class="${types[data]}">${data}</span>` },
             ],
             searchCols: [null, { search: category || '' }, null, null]
         })
