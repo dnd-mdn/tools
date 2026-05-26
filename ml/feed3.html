@@ -7,39 +7,58 @@
 
     <link rel="dns-prefetch" href="https://www.canada.ca">
     <link rel="icon" href="https://www.canada.ca/etc/designs/canada/wet-boew/assets/favicon.ico" type="image/x-icon" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" integrity="sha256-2FMn2Zx6PuH5tdBQDRNwrOo60ts5wWPC9R8jK67b3t4=" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+        integrity="sha256-2FMn2Zx6PuH5tdBQDRNwrOo60ts5wWPC9R8jK67b3t4=" crossorigin="anonymous">
 
-    <script src="https://cdn.jsdelivr.net/npm/canada-api@5.1.5/dist/ca.min.js" integrity="sha256-IlQcE5Ey0GdWlDQYj4lt4tBBweZt8ENMqS/nDH0N8pk=" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/jquery@4.0.0/dist/jquery.min.js" integrity="sha256-OaVG6prZf4v69dPg6PhVattBXkcOWQB62pdZ3ORyrao=" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/utf8@3.0.0/utf8.min.js" integrity="sha256-+r199JD25SLoPxppU8QaKiuIJt45eQJZkZjKmZh/Gjc=" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/timeago.js@4.0.2/dist/timeago.min.js" integrity="sha256-sTurDi2etLN9CpnUIoCC9y5iynb2qr/uo6QJqzoO7mA=" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/downloadjs@1.4.7/download.min.js" integrity="sha256-jO7zIwKMJTUQkptQfQMhu+uL4erqSzAd0wUfueDCuNI=" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canada-api@5.1.5/dist/ca.min.js"
+        integrity="sha256-IlQcE5Ey0GdWlDQYj4lt4tBBweZt8ENMqS/nDH0N8pk=" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery@4.0.0/dist/jquery.min.js"
+        integrity="sha256-OaVG6prZf4v69dPg6PhVattBXkcOWQB62pdZ3ORyrao=" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/utf8@3.0.0/utf8.min.js"
+        integrity="sha256-+r199JD25SLoPxppU8QaKiuIJt45eQJZkZjKmZh/Gjc=" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/timeago.js@4.0.2/dist/timeago.min.js"
+        integrity="sha256-sTurDi2etLN9CpnUIoCC9y5iynb2qr/uo6QJqzoO7mA=" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/downloadjs@1.4.7/download.min.js"
+        integrity="sha256-jO7zIwKMJTUQkptQfQMhu+uL4erqSzAd0wUfueDCuNI=" crossorigin="anonymous"></script>
 </head>
 
 <body>
     <main>
         <div class="container my-5">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="https://github.com/dnd-mdn">dnd-mdn</a></li>
+                <li class="breadcrumb-item"><a href="../index.html">Tools</a></li>
+                <li class="breadcrumb-item"><a href="../index.html?c=Maple Leaf">Maple Leaf</a></li>
+                <li class="breadcrumb-item active">Feed Generator</li>
+            </ol>
 
-            <p>Compiles a listing of Maple Leaf articles used in the <a href="https://www.canada.ca/en/department-national-defence/maple-leaf/search.html" target="_blank">search</a> table.</p>
+            <h1 class="h2">Maple Leaf - Feed Generator </h1>
+
+            <p>Compiles a listing of Maple Leaf articles used in the <a
+                    href="https://www.canada.ca/en/department-national-defence/maple-leaf/search.html"
+                    target="_blank">search</a> table.</p>
 
             <div class="row">
                 <div class="col-md-6">
                     <h2 class="h5 mt-3">Type of update</h2>
                     <div class="form-check">
                         <input class="form-check-input" type="radio" name="type" value="smart" checked="checked">
-                        <label class="form-check-label">Smart <small class="text-muted"> - New & modified (recommended)</small></label>
+                        <label class="form-check-label">Smart <small> - New & modified
+                                (recommended)</small></label>
                     </div>
                     <div class="form-check">
                         <input class="form-check-input" type="radio" name="type" value="month">
-                        <label class="form-check-label">Month <small class="text-muted"> - Modified in the past month</small></label>
+                        <label class="form-check-label">Month <small> - Modified in the past
+                                month</small></label>
                     </div>
                     <div class="form-check">
                         <input class="form-check-input" type="radio" name="type" value="year">
-                        <label class="form-check-label">Year <small class="text-muted"> - Modified in the past year</small></label>
+                        <label class="form-check-label">Year <small> - Modified in the past
+                                year</small></label>
                     </div>
                     <div class="form-check">
                         <input class="form-check-input" type="radio" name="type" value="all">
-                        <label class="form-check-label">All <small class="text-muted"> - Entire feed</small></label>
+                        <label class="form-check-label">All <small> - Rebuild entire feed</small></label>
                     </div>
                 </div>
                 <div class="col-md-6">
@@ -53,17 +72,21 @@
                 <div id="done" class="progress-bar bg-success" style="width:0%"></div>
                 <div id="active" class="progress-bar bg-warning" style="width:0%"></div>
             </div>
-            <p id="status"><a href="javascript:main()">Click here to start</a></p>
+            <p id="status" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"><a href="javascript:main()">Click here to start</a></p>
 
             <ol id="warnings"></ol>
 
             <h2 class="h5 mt-4">Instructions</h2>
             <ol class="pl-3">
                 <li>Run the tool above. Two JSON files will be generated and downloaded automatically</li>
-                <li>Upload both files to AEM (replacing existing files) in <a href="https://author-canada-prod.adobecqms.net/assets.html/content/dam/dnd-mdn/documents/json" target="_blank">/content/dam/dnd-mdn/documents/json/</a></li>
+                <li>Upload both files to AEM (replacing existing files) in <a
+                        href="https://author-canada-prod.adobecqms.net/assets.html/content/dam/dnd-mdn/documents/json"
+                        target="_blank">/content/dam/dnd-mdn/documents/json/</a></li>
                 <li>Select both files and publish them</li>
                 <li>Refresh this page to verify that the file status has changed</li>
             </ol>
+
+            <p>Version <code>2026-05-26</code></p>
 
         </div>
     </main>
@@ -156,7 +179,7 @@
                         const peerPath = ca.normalize(node.meta.gcAltLanguagePeer).pathname
                         if (nodes[peerPath]) node.peer = nodes[peerPath]
                     }
-                } catch (e) {}
+                } catch (e) { }
                 app.end()
             }
 
@@ -287,6 +310,8 @@
                     }
                 }
             }
+
+            if (updatedNodes.size) console.log('Modified nodes:\n' + [...updatedNodes].map(n => n.path).join('\n'))
 
             app.log('Exporting feeds...')
             const feeds = { en: [], fr: [] }
