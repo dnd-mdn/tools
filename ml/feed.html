@@ -10,8 +10,8 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
           integrity="sha256-2FMn2Zx6PuH5tdBQDRNwrOo60ts5wWPC9R8jK67b3t4=" crossorigin="anonymous">
 
-    <script src="https://cdn.jsdelivr.net/npm/canada-api@5.1.5/dist/ca.min.js"
-            integrity="sha256-IlQcE5Ey0GdWlDQYj4lt4tBBweZt8ENMqS/nDH0N8pk=" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canada-api@5.1.7/dist/ca.min.js"
+            integrity="sha256-eJSzSebN6U0S2MJY7bOUyk0dMKaRgj3DlZZJZV29hLc=" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/jquery@4.0.0/dist/jquery.min.js"
             integrity="sha256-OaVG6prZf4v69dPg6PhVattBXkcOWQB62pdZ3ORyrao=" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/utf8@3.0.0/utf8.min.js"
@@ -87,7 +87,8 @@
                 <li>Refresh this page to verify that the file status has changed</li>
             </ol>
 
-            <p class="alert alert-warning mt-5">This app has had a major update. If there are any issues, the old version is still available <a
+            <p class="alert alert-warning mt-5">This app has had a major update. If there are any issues, the old
+                version is still available <a
                    href="feed-old.html" target="_blank">here</a></p>
 
             <p>Version <code>2026-05-26</code></p>
@@ -115,11 +116,10 @@
         config.feeds.forEach((path, index) => {
             const name = path.split('/').pop()
             $('#feedstatus').append(`<li><a href="https://www.canada.ca${path}" target="_blank">${name}</a> - <span data-feed="${index}">...</span></li>`)
-            ca.request(`${path}/.json?_=${Date.now()}`).then(response => {
+            ca.meta(path).then(response => {
                 const meta = response.data
                 const time = timeago.format(new Date(meta['jcr:created']))
-                const iso = new Date(meta['jcr:created']).toISOString()
-                $(`[data-feed=${index}]`).html(`Created <abbr title="${iso}" class="text-primary">${time}</abbr>`)
+                $(`[data-feed=${index}]`).html(`Created <abbr title="${meta['jcr:created']}" class="text-primary">${time}</abbr>`)
             }).catch(e => {
                 $(`[data-feed=${index}]`).html(`Error (${e.message})`)
             })
