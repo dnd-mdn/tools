@@ -144,10 +144,11 @@
 
         function buildEntry(node, peer, date, now) {
             const id = node.path.match(/(\d{4})\/(\d+)/)
+            const title = node.meta['jcr:title'].replace(/^\d+\/\d+,?\s*/, '')
             return [
                 id ? id[2] + '/' + id[1] : null,
                 node.meta.gcContributor,
-                `<a href="${node.path}.html">${node.meta['jcr:title']}</a>`,
+                `<a href="${node.path}.html">${title}</a>`,
                 node.meta.gcDescription.replace(/[\n\r]+/g, ' '),
                 node.meta.gcKeywords.replace(/(\s+,|,\s+)/g, ','),
                 Math.floor(date.getTime() / 1000),
