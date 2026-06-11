@@ -55,6 +55,10 @@
         const PATTERNS = [
             { key: 'num-dot',      re: /^\s*\d+\.\s+/,      tag: 'ol', type: '1', level: 1 },
             { key: 'num-rparen',   re: /^\s*\d+\)\s+/,      tag: 'ol', type: '1', level: 1 },
+            { key: 'roman-lower-dot',    re: /^\s*[ivxlcdm]+\.\s+/, tag: 'ol', type: 'i', level: 3 },
+            { key: 'roman-lower-rparen', re: /^\s*[ivxlcdm]+\)\s+/, tag: 'ol', type: 'i', level: 3 },
+            { key: 'roman-dot',    re: /^\s*[IVXLCDM]+\.\s+/, tag: 'ol', type: 'I', level: 3 },
+            { key: 'roman-rparen', re: /^\s*[IVXLCDM]+\)\s+/, tag: 'ol', type: 'I', level: 3 },
             { key: 'alpha-dot',    re: /^\s*[a-z]\.\s+/,    tag: 'ol', type: 'a', level: 2 },
             { key: 'alpha-rparen', re: /^\s*[a-z]\)\s+/,    tag: 'ol', type: 'a', level: 2 },
             { key: 'ALPHA-dot',    re: /^\s*[A-Z]\.\s+/,    tag: 'ol', type: 'A', level: 2 },
@@ -67,13 +71,90 @@
 
         function parseItems(text) {
             const items = []
+
+            const isRomanKey = key => key.startsWith('roman-')
+            const isNumericKey = key => key.startsWith('num-')
+            const isAlphaKey = key => key.startsWith('alpha-') || key.startsWith('ALPHA-')
+            const romanToInt = marker => {
+                const valueMap = { I: 1, V: 5, X: 10, L: 50, C: 100, D: 500, M: 1000 }
+                const upper = marker.toUpperCase()
+                if (!/^[IVXLCDM]+$/.test(upper)) return null
+
+                let total = 0
+                for (let i = 0; i < upper.length; i++) {
+                    const current = valueMap[upper[i]]
+                    const next = valueMap[upper[i + 1]] || 0
+                    total += current < next ? -current : current
+                }
+
+                // Reject non-canonical forms (e.g., IIV) by round-tripping.
+                const intToRoman = value => {
+                    const table = [
+                        ['M', 1000], ['CM', 900], ['D', 500], ['CD', 400],
+                        ['C', 100], ['XC', 90], ['L', 50], ['XL', 40],
+                        ['X', 10], ['IX', 9], ['V', 5], ['IV', 4], ['I', 1],
+                    ]
+                    let n = value
+                    let out = ''
+                    for (const [sym, val] of table) {
+                        while (n >= val) {
+                            out += sym
+                            n -= val
+                        }
+                    }
+                    return out
+                }
+
+                return intToRoman(total) === upper ? total : null
+            }
+
+            const lastItemAtIndent = indent => {
+                for (let i = items.length - 1; i >= 0; i--) {
+                    if (items[i].indent === indent) return items[i]
+                }
+                return null
+            }
+
             for (const line of text.split('\n')) {
                 let matched = false
+                const leading = line.match(/^\s*/)?.[0] || ''
+                const indent = leading.replace(/\t/g, '    ').length
                 for (const p of PATTERNS) {
                     if (p.re.test(line)) {
-                        const leading = line.match(/^\s*/)?.[0] || ''
-                        const indent = leading.replace(/\t/g, '    ').length
-                        items.push({ key: p.key, tag: p.tag, type: p.type, level: p.level, indent, content: line.replace(p.re, '').trim() })
+                        let romanValue = null
+                        let orderValue = null
+                        if (isRomanKey(p.key)) {
+                            const marker = line.match(/^\s*([A-Za-z]+)[\.)]\s+/)?.[1] || ''
+                            romanValue = romanToInt(marker)
+                            if (romanValue === null) continue
+                            orderValue = romanValue
+
+                            const prev = lastItemAtIndent(indent)
+                            const isSingleRomanLetter = marker.length === 1
+                            const isAlwaysRoman = marker === 'I' || marker === 'i'
+
+                            if (isSingleRomanLetter && !isAlwaysRoman) {
+                                const prevIsRoman = prev && isRomanKey(prev.key) && typeof prev.romanValue === 'number'
+                                const continuesRomanSequence = prevIsRoman && romanValue === prev.romanValue + 1
+                                if (!continuesRomanSequence) continue
+                            }
+                        } else if (isNumericKey(p.key)) {
+                            const marker = line.match(/^\s*\(?(\d+)\)?[\.)]\s+/)?.[1]
+                            if (marker) orderValue = Number(marker)
+                        } else if (isAlphaKey(p.key)) {
+                            const marker = line.match(/^\s*\(?([A-Za-z])\)?[\.)]\s+/)?.[1]
+                            if (marker) orderValue = marker.toLowerCase().charCodeAt(0) - 96
+                        }
+                        items.push({
+                            key: p.key,
+                            tag: p.tag,
+                            type: p.type,
+                            level: p.level,
+                            indent,
+                            romanValue,
+                            orderValue,
+                            content: line.replace(p.re, '').trim()
+                        })
                         matched = true
                         break
                     }
@@ -93,14 +174,22 @@
         function buildHTML(items) {
             if (!items.length) return ''
             let out = ''
-            const stack = [] // { key, tag, level, indent, listDepth, itemDepth }
+            const stack = [] // { key, tag, level, indent, listDepth, itemDepth, lastOrder }
             const pad = n => '  '.repeat(n)
 
             const openList = (item, listDepth) => {
                 const itemDepth = listDepth + 1
                 const attrs = item.tag === 'ol' && item.type !== '1' ? ` type="${item.type}"` : ''
                 out += `${pad(listDepth)}<${item.tag}${attrs}>\n${pad(itemDepth)}<li>${escapeHTML(item.content)}\n`
-                stack.push({ key: item.key, tag: item.tag, level: item.level, indent: item.indent, listDepth, itemDepth })
+                stack.push({
+                    key: item.key,
+                    tag: item.tag,
+                    level: item.level,
+                    indent: item.indent,
+                    listDepth,
+                    itemDepth,
+                    lastOrder: typeof item.orderValue === 'number' ? item.orderValue : null
+                })
             }
 
             for (const item of items) {
@@ -150,16 +239,29 @@
 
                     const active = stack[stack.length - 1]
                     if (active.indent === item.indent && active.key === item.key) {
-                    // Same list level and marker style: close current item and open the next item.
-                    const { itemDepth } = active
-                    out += `${pad(itemDepth)}</li>\n${pad(itemDepth)}<li>${escapeHTML(item.content)}\n`
-                    } else {
-                        // Different style at same depth: close current list and start a sibling list.
+                    const hasOrder = typeof active.lastOrder === 'number' && typeof item.orderValue === 'number'
+                    const shouldRestartList = hasOrder && item.orderValue <= active.lastOrder
+
+                    if (shouldRestartList) {
+                        // Numbering/lettering reset at same style and indent: start a sibling list.
                         const { tag, listDepth, itemDepth } = active
                         out += `${pad(itemDepth)}</li>\n${pad(listDepth)}</${tag}>\n`
                         stack.pop()
                         const nextDepth = stack.length ? stack[stack.length - 1].itemDepth + 1 : 0
                         openList(item, nextDepth)
+                    } else {
+                        // Same list level and marker style: close current item and open the next item.
+                        const { itemDepth } = active
+                        out += `${pad(itemDepth)}</li>\n${pad(itemDepth)}<li>${escapeHTML(item.content)}\n`
+                        if (typeof item.orderValue === 'number') active.lastOrder = item.orderValue
+                    }
+                    } else {
+                    // Different style at same depth: close current list and start a sibling list.
+                    const { tag, listDepth, itemDepth } = active
+                    out += `${pad(itemDepth)}</li>\n${pad(listDepth)}</${tag}>\n`
+                    stack.pop()
+                    const nextDepth = stack.length ? stack[stack.length - 1].itemDepth + 1 : 0
+                    openList(item, nextDepth)
                     }
                 }
             }
