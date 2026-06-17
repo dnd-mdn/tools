@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <title>Maple Leaf &gt; Video JSON Downloader</title>
+    <meta charset="utf-8" />
+
+    <link rel="dns-prefetch" href="https://www.canada.ca">
+    <link rel="icon" href="https://www.canada.ca/etc/designs/canada/wet-boew/assets/favicon.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+        integrity="sha256-2FMn2Zx6PuH5tdBQDRNwrOo60ts5wWPC9R8jK67b3t4=" crossorigin="anonymous">
+</head>
+
+<body>
+    <main class="container my-5">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="https://github.com/dnd-mdn">dnd-mdn</a></li>
+            <li class="breadcrumb-item"><a href="../index.html">Tools</a></li>
+            <li class="breadcrumb-item"><a href="../index.html?c=Maple Leaf">Maple Leaf</a></li>
+            <li class="breadcrumb-item active">Video JSON Downloader</li>
+        </ol>
+
+        <h1 class="h2">Maple Leaf - Video JSON Downloader</h1>
+        <p>Downloads the Canada video JSON file with one click.</p>
+        <p>Source file: <a href="https://www.canada.ca/content/dam/dnd-mdn/documents/json/canada-video.json" target="_blank" rel="noopener">https://www.canada.ca/content/dam/dnd-mdn/documents/json/canada-video.json</a></p>
+
+        <button id="download-btn" class="btn btn-primary">Download JSON</button>
+        <p id="status" class="mt-3 mb-0 text-muted">Ready.</p>
+
+        <p class="mt-4">Version <code>2026-06-17</code></p>
+    </main>
+
+    <script>
+        const sourceUrl = 'https://www.canada.ca/content/dam/dnd-mdn/documents/json/canada-video.json'
+        const fileName = 'canada-video.json'
+
+        const statusEl = document.getElementById('status')
+        const button = document.getElementById('download-btn')
+
+        async function downloadJson() {
+            button.disabled = true
+            statusEl.textContent = 'Downloading...'
+
+            try {
+                const response = await fetch(sourceUrl, { cache: 'no-store' })
+                if (!response.ok) throw new Error(`Request failed (${response.status})`)
+
+                const blob = await response.blob()
+                const objectUrl = URL.createObjectURL(blob)
+                const anchor = document.createElement('a')
+                anchor.href = objectUrl
+                anchor.download = fileName
+                document.body.appendChild(anchor)
+                anchor.click()
+                anchor.remove()
+                setTimeout(() => URL.revokeObjectURL(objectUrl), 1000)
+
+                statusEl.textContent = 'Download started.'
+            } catch (error) {
+                console.error(error)
+                statusEl.innerHTML = `Download failed: ${error.message}. <a href="${sourceUrl}" target="_blank" rel="noopener">Open the JSON directly</a>.`
+            } finally {
+                button.disabled = false
+            }
+        }
+
+        button.addEventListener('click', downloadJson)
+    </script>
+</body>
+
+</html>
